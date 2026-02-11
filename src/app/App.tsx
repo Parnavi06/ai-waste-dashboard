@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { HomeView } from '@/app/components/HomeView';
-import { AboutView } from '@/app/components/AboutView';
-import { BinDetailView } from '@/app/components/BinDetailView';
-import { Sidebar } from '@/app/components/Sidebar';
+import { HomeView } from './components/HomeView';
+import { AboutView } from './components/AboutView';
+import { BinDetailView } from './components/BinDetailView';
+import { Sidebar } from './components/Sidebar';
 
 
 import { Menu } from 'lucide-react';
