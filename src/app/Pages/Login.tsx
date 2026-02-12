@@ -6,7 +6,7 @@ interface LoginPageProps {
   onBack: () => void;
 }
 
-export function LoginPage({ onLoginSuccess, onBack }: LoginPageProps) {
+export function Login({ onLoginSuccess, onBack }: LoginPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);

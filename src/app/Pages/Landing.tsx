@@ -1,11 +1,11 @@
 import { ArrowRight, Leaf, ShieldCheck, BarChart3, Globe } from 'lucide-react';
 import { Button } from '../components/ui/button';
-
+import { useNavigate } from 'react-router-dom';
 interface LandingPageProps {
   onLoginClick: () => void;
 }
 
-export function LandingPage({ onLoginClick }: LandingPageProps) {
+export function Landing({ onLoginClick }: LandingPageProps) {
   return (
     <div className="min-h-screen bg-[#F6F8F7] flex flex-col font-sans text-[#1F2937]">
       {/* Navigation */}

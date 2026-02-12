@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Outlet, useNavigate, Navigate, useParams } from 'react-router-dom';
 import { HomeView } from './components/HomeView';
+import { Landing } from './Pages/Landing';
+import { Login } from './Pages/Login';
 import { AboutView } from './components/AboutView';
 import { BinDetailView } from './components/BinDetailView';
 import { Sidebar } from './components/Sidebar';
-
-
 import { Menu } from 'lucide-react';
 
 interface BinData {
@@ -99,31 +100,8 @@ const binsData: { [key: string]: BinData } = {
   },
 };
 
-export default function App() {
-  const [activeView, setActiveView] = useState('home');
+const DashboardLayout = ({ binStatuses }: { binStatuses: any }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  const binStatuses = {
-    bin01: binsData.bin01.status,
-    bin02: binsData.bin02.status,
-    bin03: binsData.bin03.status,
-  };
-
-  const handleNavigate = (view: string) => {
-    setActiveView(view);
-    setIsSidebarOpen(false); // Close sidebar on mobile when navigating
-  };
-
-  const renderContent = () => {
-    if (activeView === 'home') {
-      return <HomeView />;
-    } else if (activeView === 'about') {
-      return <AboutView />;
-    } else if (activeView in binsData) {
-      return <BinDetailView binId={activeView} binData={binsData[activeView]} />;
-    }
-    return <HomeView />;
-  };
 
   return (
     <div className="flex h-screen bg-[#F6F8F7]">
@@ -135,24 +113,67 @@ export default function App() {
         <Menu className="w-6 h-6" />
       </button>
 
-      {/* Overlay for mobile */}
-      {isSidebarOpen && (
-        <div
-          className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity"
-          onClick={() => setIsSidebarOpen(false)}
-        />
-      )}
-
-      <Sidebar 
-        activeView={activeView} 
-        onNavigate={handleNavigate} 
+      <Sidebar
         binStatuses={binStatuses}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />
       <div className="flex-1 overflow-y-auto">
-        {renderContent()}
+        <Outlet />
       </div>
     </div>
   );
+};
+
+export default function App() {
+  const binStatuses = {
+    bin01: binsData.bin01.status,
+    bin02: binsData.bin02.status,
+    bin03: binsData.bin03.status,
+  };
+
+  // Wrapper components to handle navigation props for Landing and Login
+  const LandingWrapper = () => {
+    const navigate = useNavigate();
+    return <Landing onLoginClick={() => navigate('/login')} />;
+  };
+
+  const LoginWrapper = () => {
+    const navigate = useNavigate();
+    return (
+      <Login
+        onLoginSuccess={() => navigate('/home')}
+        onBack={() => navigate('/')}
+      />
+    );
+  };
+
+  return (
+    <Router>
+      <Routes>
+        <Route path="/" element={<LandingWrapper />} />
+        <Route path="/login" element={<LoginWrapper />} />
+
+        <Route element={<DashboardLayout binStatuses={binStatuses} />}>
+          <Route path="/home" element={<HomeView />} />
+          <Route path="/about" element={<AboutView />} />
+          <Route path="/bin/:id" element={<BinDetailRoute binsData={binsData} />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Router>
+  );
+}
+
+// Helper component to extract params
+function BinDetailRoute({ binsData }: { binsData: { [key: string]: BinData } }) {
+  const { id } = useParams();
+  const bin = id ? binsData[id] : undefined;
+
+  if (!bin || !id) {
+    return <Navigate to="/home" replace />;
+  }
+
+  return <BinDetailView binId={id} binData={bin} />;
 }
